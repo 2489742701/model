@@ -1,0 +1,23 @@
+{
+ "model": "HuggingFaceTB/SmolLM2-135M",
+ "input_csv": "向量探针_输入步表.csv",
+ "steps": 5186,
+ "layers": [
+  2,
+  4,
+  15
+ ],
+ "last_token": true,
+ "reduction": "per-layer PCA(n=8, random_state=0); export first 3; KMeans(k=64, n_init=4, random_state=0) on the 8-dim projection",
+ "columns": [
+  "src",
+  "scene",
+  "step",
+  "layer",
+  "pca_1",
+  "pca_2",
+  "pca_3",
+  "cluster_id"
+ ],
+ "no_weights_no_full_hidden_no_generated_text": true
+}
