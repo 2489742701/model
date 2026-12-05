@@ -1,0 +1,275 @@
+{
+ "parent_version": "V3",
+ "v3_note": "V3 为权重切片规格线（material-uniform 三包），无行级输入模板；本版输入模板按 V4.1 §1 锁回 U05 口径",
+ "only_difference_vs_parent": "料（按统一模板重产的 ≥3 批新料）；模型/层/降维/聚类/列名/种子全部锁死",
+ "model_id": "HuggingFaceTB/SmolLM2-135M",
+ "weight_load": "bf16 存储权重按 float32 加载，output_hidden_states=True",
+ "layers": [
+  2,
+  4,
+  15
+ ],
+ "layer_unit": "0-based transformer block",
+ "token": "最后 token hidden（576 维）",
+ "input_template": "act={norm_act} obs={norm_obs}（不含 scene/step）",
+ "normalization": {
+  "norm_act": "NFKC -> lower -> strip -> 去空白",
+  "norm_obs": "JSON 解析；嵌套展平为排序 key-path=value；int 原样，float %.4f；'|' 连接"
+ },
+ "reduction": {
+  "pca_n_components": 8,
+  "pca_random_state": 0,
+  "export_dims": 3,
+  "export_columns": [
+   "pca_1",
+   "pca_2",
+   "pca_3"
+  ],
+  "kmeans_k": 64,
+  "kmeans_n_init": 4,
+  "kmeans_random_state": 0,
+  "cluster_space": "8 维 PCA 投影",
+  "fit_scope": "全库拟合（transductive）"
+ },
+ "columns": [
+  "src",
+  "scene",
+  "step",
+  "layer",
+  "pca_1",
+  "pca_2",
+  "pca_3",
+  "cluster_id"
+ ],
+ "primary_key": [
+  "src",
+  "scene",
+  "step"
+ ],
+ "fixed_bucket_count": 64,
+ "no_weights_no_full_hidden_no_generated_text_no_final_answer": true,
+ "deliverable": "event_V4/*.jsonl + vec_uniform_V4/vec_uniform_V4_001.csv",
+ "unified_template_full": {
+  "批数/步数": ">=3 批；每批 >=200 event 步（实测 3 批：S01/B2/Cross；<200 的 U01/U02b/U03/N30 按 §2 不扩不凑，如实弃用）",
+  "obs 槽数": "固定 4 槽，全批同集合",
+  "obs 槽名": [
+   "余量",
+   "位次",
+   "标记",
+   "状态"
+  ],
+  "obs_json 排版": "json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(',',':'))；整数原样，无缩进",
+  "act 长度桶": "固定 4 字（全批同档）",
+  "heard 长度桶": "全批同一长度序列 [8,10,12,14] 循环（同档）",
+  "数字/零值槽": "余量∈[0,12]、位次∈[1,60] 自然产生；各批同分布区间",
+  "批间差异": "只许世界内容/场景语义不同（S01 货架 / B2 店铺 / Cross 城市），模板/排版/长度不分叉",
+  "反例/边界": "kind=boundary 占比 >=10%（实测 S01 14.1% / B2 13.3% / Cross 12.3%）；after 为世界真回",
+  "scene/step": "不写进入输入文本（仅作主键带回）"
+ },
+ "batches": {
+  "S01": {
+   "steps": 320
+  },
+  "B2": {
+   "steps": 270
+  },
+  "Cross": {
+   "steps": 4229
+  }
+ },
+ "dropped_lt_200": {
+  "U01": 101,
+  "U02b": 24,
+  "U03": 72,
+  "N30": 170
+ },
+ "six_dims_stats": {
+  "act_len": {
+   "per_batch_q25_q50_q75": {
+    "S01": [
+     4.0,
+     4.0,
+     4.0
+    ],
+    "B2": [
+     4.0,
+     4.0,
+     4.0
+    ],
+    "Cross": [
+     4.0,
+     4.0,
+     4.0
+    ]
+   },
+   "intersect_lo": 4.0,
+   "intersect_hi": 4.0,
+   "nonempty": true
+  },
+  "obs_len": {
+   "per_batch_q25_q50_q75": {
+    "S01": [
+     37.0,
+     37.0,
+     37.0
+    ],
+    "B2": [
+     37.0,
+     37.0,
+     37.0
+    ],
+    "Cross": [
+     37.0,
+     37.0,
+     37.0
+    ]
+   },
+   "intersect_lo": 37.0,
+   "intersect_hi": 37.0,
+   "nonempty": true
+  },
+  "slot_n": {
+   "per_batch_q25_q50_q75": {
+    "S01": [
+     4.0,
+     4.0,
+     4.0
+    ],
+    "B2": [
+     4.0,
+     4.0,
+     4.0
+    ],
+    "Cross": [
+     4.0,
+     4.0,
+     4.0
+    ]
+   },
+   "intersect_lo": 4.0,
+   "intersect_hi": 4.0,
+   "nonempty": true
+  },
+  "heard_len": {
+   "per_batch_q25_q50_q75": {
+    "S01": [
+     9.5,
+     11.0,
+     12.5
+    ],
+    "B2": [
+     8.5,
+     10.0,
+     12.0
+    ],
+    "Cross": [
+     8.0,
+     10.0,
+     12.0
+    ]
+   },
+   "intersect_lo": 9.5,
+   "intersect_hi": 12.0,
+   "nonempty": true
+  },
+  "zero_slots": {
+   "per_batch_q25_q50_q75": {
+    "S01": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "B2": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "Cross": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "intersect_lo": 0.0,
+   "intersect_hi": 0.0,
+   "nonempty": true
+  },
+  "obs_num_n": {
+   "per_batch_q25_q50_q75": {
+    "S01": [
+     2.0,
+     2.0,
+     2.0
+    ],
+    "B2": [
+     2.0,
+     2.0,
+     2.0
+    ],
+    "Cross": [
+     2.0,
+     2.0,
+     2.0
+    ]
+   },
+   "intersect_lo": 2.0,
+   "intersect_hi": 2.0,
+   "nonempty": true
+  }
+ },
+ "iqr_intersect_nonempty": true,
+ "common_slot_names": [
+  "位次",
+  "余量",
+  "标记",
+  "状态"
+ ],
+ "common_slot_name_count": 4,
+ "boundary_fraction": {
+  "S01": 0.141,
+  "B2": 0.133,
+  "Cross": 0.123
+ },
+ "event_files_sha256": {
+  "S01.jsonl": "d4fc60652ab5ceff85ab48a410eac159179a0a710483fb7f4c37cc6140632349",
+  "B2.jsonl": "46e2524ea09ee0ec149f297afb1c3b36820f2eca834df8d3158d259b197ca001",
+  "Cross.jsonl": "50072f4ee6dcadaddf0e1efd0c28f3bef5c07bdf8fd3a6681d1f3624f81c8dd2"
+ },
+ "vec_csv_sha256": "79084cddc8c0fbbbe7d1d12527dec05794d4cfba19f7721d087833fb1d6a2ca7",
+ "rows": 14457,
+ "steps": 4819,
+ "x_stats": {
+  "fixed_bucket_count": 64,
+  "method": "值置换（打乱 X 取值后按原步数重分配，seeds=0/1/2）；不用取模",
+  "label": "src（批=世界语义）",
+  "rows": 14457,
+  "cluster_id": {
+   "x_name": "cluster_id",
+   "natural_buckets": 64,
+   "fixed_bucket_count": 64,
+   "observed_purity_vs_src": 0.9364321781835789,
+   "random_baseline_purity_3seed": [
+    0.8775679601577091,
+    0.8775679601577091,
+    0.8775679601577091
+   ],
+   "random_baseline_mean": 0.8775679601577092,
+   "random_baseline_sd": 1.3597399555105182e-16,
+   "delta_exact": 0.05886421802586972
+  },
+  "pca_bucket_64": {
+   "x_name": "pca_bucket_64",
+   "natural_buckets": 64,
+   "fixed_bucket_count": 64,
+   "observed_purity_vs_src": 0.9419658297018745,
+   "random_baseline_purity_3seed": [
+    0.8775679601577091,
+    0.8775679601577091,
+    0.8775679601577091
+   ],
+   "random_baseline_mean": 0.8775679601577092,
+   "random_baseline_sd": 1.3597399555105182e-16,
+   "delta_exact": 0.06439786954416526
+  }
+ }
+}
