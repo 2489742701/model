@@ -1,0 +1,109 @@
+{
+ "parent_version": "V3",
+ "v3_note": "V3 为权重切片规格线（material-uniform 三包），无行级输入模板；本版输入模板按 V4.1 §1 锁回 U05 口径",
+ "only_difference_vs_parent": "料（按统一模板重产的 ≥3 批新料）；模型/层/降维/聚类/列名/种子全部锁死",
+ "model_id": "HuggingFaceTB/SmolLM2-135M",
+ "weight_load": "bf16 存储权重按 float32 加载，output_hidden_states=True",
+ "layers": [
+  2,
+  4,
+  15
+ ],
+ "layer_unit": "0-based transformer block",
+ "token": "最后 token hidden（576 维）",
+ "input_template": "act={norm_act} obs={norm_obs}（不含 scene/step）",
+ "normalization": {
+  "norm_act": "NFKC -> lower -> strip -> 去空白",
+  "norm_obs": "JSON 解析；嵌套展平为排序 key-path=value；int 原样，float %.4f；'|' 连接"
+ },
+ "reduction": {
+  "pca_n_components": 8,
+  "pca_random_state": 0,
+  "export_dims": 3,
+  "export_columns": [
+   "pca_1",
+   "pca_2",
+   "pca_3"
+  ],
+  "kmeans_k": 64,
+  "kmeans_n_init": 4,
+  "kmeans_random_state": 0,
+  "cluster_space": "8 维 PCA 投影",
+  "fit_scope": "全库拟合（transductive）"
+ },
+ "columns": [
+  "src",
+  "scene",
+  "step",
+  "layer",
+  "pca_1",
+  "pca_2",
+  "pca_3",
+  "cluster_id"
+ ],
+ "primary_key": [
+  "src",
+  "scene",
+  "step"
+ ],
+ "fixed_bucket_count": 64,
+ "no_weights_no_full_hidden_no_generated_text_no_final_answer": true,
+ "deliverable": "vec_V4/vec_V4_001.csv",
+ "csv_sha256": "79084cddc8c0fbbbe7d1d12527dec05794d4cfba19f7721d087833fb1d6a2ca7",
+ "rows": 14457,
+ "steps": 4819,
+ "layers_detail": {
+  "2": {
+   "explained_variance_ratio_sum_8": 0.9564214946304477,
+   "n_clusters_seen": 64
+  },
+  "4": {
+   "explained_variance_ratio_sum_8": 0.9555670575650135,
+   "n_clusters_seen": 64
+  },
+  "15": {
+   "explained_variance_ratio_sum_8": 0.9290009130147707,
+   "n_clusters_seen": 64
+  }
+ },
+ "contract": {
+  "挂回率": 1.0,
+  "零泄漏": true,
+  "行数=步数×3": true,
+  "主键不重号不缺步": true
+ },
+ "x_stats": {
+  "fixed_bucket_count": 64,
+  "method": "值置换（打乱 X 取值后按原步数重分配，seeds=0/1/2）；不用取模",
+  "label": "src（批=世界语义）",
+  "rows": 14457,
+  "cluster_id": {
+   "x_name": "cluster_id",
+   "natural_buckets": 64,
+   "fixed_bucket_count": 64,
+   "observed_purity_vs_src": 0.9364321781835789,
+   "random_baseline_purity_3seed": [
+    0.8775679601577091,
+    0.8775679601577091,
+    0.8775679601577091
+   ],
+   "random_baseline_mean": 0.8775679601577092,
+   "random_baseline_sd": 1.3597399555105182e-16,
+   "delta_exact": 0.05886421802586972
+  },
+  "pca_bucket_64": {
+   "x_name": "pca_bucket_64",
+   "natural_buckets": 64,
+   "fixed_bucket_count": 64,
+   "observed_purity_vs_src": 0.9419658297018745,
+   "random_baseline_purity_3seed": [
+    0.8775679601577091,
+    0.8775679601577091,
+    0.8775679601577091
+   ],
+   "random_baseline_mean": 0.8775679601577092,
+   "random_baseline_sd": 1.3597399555105182e-16,
+   "delta_exact": 0.06439786954416526
+  }
+ }
+}
