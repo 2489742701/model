@@ -1,0 +1,41 @@
+{
+ "model_id": "HuggingFaceTB/SmolLM2-135M",
+ "input_csv": "向量探针_输入步表.csv",
+ "steps": 5186,
+ "layers": [
+  2,
+  4,
+  15
+ ],
+ "last_token": true,
+ "normalization": {
+  "drop_fields": [
+   "scene",
+   "step"
+  ],
+  "template": "act={norm_act} obs={norm_obs}",
+  "norm_act": "NFKC -> lower -> strip -> remove whitespace",
+  "norm_obs": "parse JSON; flatten nested dict/list to sorted key-path=value; int as-is, float %.4f; join with '|'"
+ },
+ "reduction": "per-layer PCA(n=9, random_state=0) fit on ALL rows (transductive); KMeans(k=64, n_init=4, random_state=0) on the 9-dim projection",
+ "columns": [
+  "src",
+  "scene",
+  "step",
+  "layer",
+  "pca_0",
+  "pca_1",
+  "pca_2",
+  "pca_3",
+  "pca_4",
+  "pca_5",
+  "pca_6",
+  "pca_7",
+  "pca_8",
+  "cluster_id"
+ ],
+ "rows": 15558,
+ "csv_sha256": "8358079e364758f3ec8fbc759d44bdf389fa11d18c88b2fde660d7e64b9bc82c",
+ "only_difference_vs_U05": "input text normalization (scene/step dropped; act/obs canonicalized)",
+ "no_weights_no_full_hidden_no_generated_text": true
+}
